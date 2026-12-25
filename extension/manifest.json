@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Muse 视频助手 · MCP",
+  "version": "1.0.0",
+  "description": "通过本地 MCP 接收 Codex 的视频任务，仅在你选定的 Muse 会话中操作。",
+  "permissions": ["scripting"],
+  "optional_permissions": ["downloads"],
+  "host_permissions": ["https://muse.ai/*"],
+  "action": {"default_title": "打开 Muse 视频助手"},
+  "background": {"service_worker": "worker.js"}
+}

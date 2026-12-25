@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f2;color:#1d3732;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(710px,94%);margin:26px auto 42px}
+header,.row,h2,label{display:flex;gap:12px;align-items:center}
+.row{justify-content:space-between;flex-wrap:wrap}
+h1,h2{margin:0;font-weight:650}
+h1{font-size:23px}h2{font-size:17px}
+header small{margin-left:auto;font-weight:600;color:#006651;letter-spacing:1px}
+i{font:600 13px/24px sans-serif;background:#e4f4ee;color:#096450;border-radius:7px;width:24px;text-align:center}
+section,#banner{padding:21px 25px;background:white;border:1px solid #dce4e0;border-radius:18px;margin:16px 0;box-shadow:0 4px 14px #203d3204}
+p,label,footer,details{font-size:14px;color:#4f645e}
+p{margin:9px 0 12px}
+hr{height:1px;background:#e3ebe6;border:0;margin:19px 0}
+button,input,textarea{font:inherit;color:inherit}
+input[type=url],textarea,code{border:1px solid #c4d3cf;border-radius:9px;min-width:0;flex:1;display:block;padding:9px 12px;font-size:14px}
+input[type=url]{min-width:min(270px,100%)}
+textarea{width:100%;resize:vertical;margin-top:10px;white-space:pre-wrap}
+code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere;border:none;padding:9px;background:#f4f7f6}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#076653}
+button{background:white;border:1px solid #c4d3cf;cursor:pointer;font-size:14px;border-radius:9px;padding:8px 14px}
+button:hover:enabled{border-color:#07584e;box-shadow:0 1px 5px #00544517}
+button:disabled{opacity:.52;cursor:default}
+button.accent,button[aria-checked=true]{background:#07584e;color:white;border-color:#07584e}
+button.plain{color:#07584e;border:0}
+:focus-visible{outline:3px solid #8fcba9;outline-offset:2px}
+.status{font-size:14px;color:#91540a;margin-top:9px}
+.status[data-ok=true]{color:#006651}
+.status:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:8px;vertical-align:2px}
+#banner{background:#fff6e7;border-color:#f1dbb7;color:#843f14}
+footer{text-align:center;font-size:12px}
+summary{cursor:pointer}
+#save{margin-bottom:12px}
+@media(max-width:480px){section{padding:18px 16px}h1{font-size:20px}h2{font-size:16px}.row{gap:9px}label{font-size:13px}}
