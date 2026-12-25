@@ -1,0 +1,16 @@
+/runtime/
+/test/.local-test-*/
+*.log
+*.tmp
+.env
+.env.*
+.DS_Store
+Thumbs.db
+node_modules/
+*.zip
+.codex/
+.vscode/
+.idea/
+**/status.json
+**/request.json
+**/instance.json
