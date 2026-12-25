@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
+  "minimum_chrome_version": "116",
   "name": "Muse 视频助手 · MCP",
-  "version": "1.0.0",
-  "description": "通过本地 MCP 接收 Codex 的视频任务，仅在你选定的 Muse 会话中操作。",
-  "permissions": ["scripting"],
+  "version": "2.0.0",
+  "description": "本机连接 Codex，自动识别 Muse 会话。授权后可后台提交视频任务，无需保持助手面板打开。",
+  "permissions": ["scripting", "nativeMessaging", "storage", "alarms"],
   "optional_permissions": ["downloads"],
   "host_permissions": ["https://muse.ai/*"],
   "action": {"default_title": "打开 Muse 视频助手"},

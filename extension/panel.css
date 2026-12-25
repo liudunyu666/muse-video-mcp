@@ -31,3 +31,13 @@ footer{text-align:center;font-size:12px}
 summary{cursor:pointer}
 #save{margin-bottom:12px}
 @media(max-width:480px){section{padding:18px 16px}h1{font-size:20px}h2{font-size:16px}.row{gap:9px}label{font-size:13px}}
+[hidden]{display:none!important}
+#checks{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:6px}
+#checks .status{font-weight:600}
+#direct[aria-checked=false]:enabled{background:#07584e;color:white}
+#direct[aria-checked=true]{background:#e3f4ed;color:#115846;border-color:#acd3c4}
+#target{font-weight:600;margin-bottom:0;color:#07584e;overflow-wrap:anywhere}
+#selector{margin:12px 0}
+select{min-width:0;flex:1;font:inherit;color:inherit;background:white;padding:8px;border:1px solid #bccfc9;border-radius:9px}
+#hint{margin-bottom:0;overflow-wrap:anywhere}
+button,select{min-height:39px}

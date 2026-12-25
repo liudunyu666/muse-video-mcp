@@ -2,38 +2,24 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const {spawnSync} = require('node:child_process')
-const {randomUUID} = require('node:crypto')
-
-const root = __dirname
-const dest = path.join(root, 'runtime')
-const ext = path.join(dest, 'extension')
-const status = path.join(dest, 'status.json')
-const server = path.join(root, 'server.cjs')
-const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value,null,2)+'\n',{mode:0o600})
-const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
-const name = 'muse-video'
-
-function prepare() {
-  if (Number(process.versions.node.split('.')[0])<20) throw Error('请先安装 Node.js 20 或更高版本。')
-  const instance = path.join(ext,'instance.json')
-  if (fs.existsSync(dest) && fs.lstatSync(dest).isSymbolicLink()) throw Error('请使用独立的本地安装目录。')
-  fs.mkdirSync(ext,{recursive:true,mode:0o700})
-  if (fs.lstatSync(ext).isSymbolicLink()) throw Error('扩展目录不能是链接。')
-  if (fs.existsSync(instance) && read(instance).statusPath !== status)
-    throw Error('这份运行目录来自其他路径。请用全新解压的源码安装，勿复制 runtime。')
-  const installId=fs.existsSync(instance) ? read(instance).installId : randomUUID()
-  if (fs.existsSync(status) && read(status).installId!==installId)
-    throw Error('安装标识与状态文件不一致，请使用全新目录。')
-  for(const file of ['manifest.json','worker.js','muse.js','panel.html','panel.css','panel.js']){
-    fs.copyFileSync(path.join(root,'extension',file),path.join(ext,file))
-  }
-  write(instance,{installId,statusPath:status})
-  if(!fs.existsSync(status)) write(status,{installId,version:1,state:'disconnected'})
-  for (const file of ['request.json','probe.json']) {
-    const p=path.join(ext,file)
-    if(!fs.existsSync(p)) write(p,{})
-  }
-  console.log('Chrome 加载这个扩展目录\n'+ext+'\n助手连接这个状态文件\n'+status)
+const {prepare,registerHost,removeHost}=require('./host-setup.cjs')
+const server=path.join(__dirname,'server.cjs')
+const name='muse-video'
+function backupV1(){
+  const base=fs.realpathSync(__dirname)
+  const from=path.join(base,'runtime')
+  const to=path.join(base,'runtime-v1-backup')
+  if(!fs.existsSync(from)||fs.lstatSync(from).isSymbolicLink()||fs.realpathSync(from)!==from||
+     path.dirname(from)!==base||path.dirname(to)!==base||fs.existsSync(to))throw Error('升级未执行。请确认 runtime 是本目录下的 V1 安装，且未存在备份。')
+  const read=f=>JSON.parse(fs.readFileSync(path.join(from,f),'utf8'))
+  const config=read('extension/instance.json')
+  const status=read('status.json')
+  if(config.id||!config.installId||config.installId!==status.installId||
+    path.resolve(config.statusPath)!==path.join(from,'status.json')||
+    !/^1\./.test(read('extension/manifest.json').version))throw Error('没有匹配的 V1 安装，未移动文件。')
+  if(status.state!=='disconnected'&&status.updatedAt>Date.now()-90000)throw Error('请先关闭 V1 的面板，等待 90 秒再升级。')
+  fs.renameSync(from,to)
+  console.log('V1 已备份到 '+to+'，请勿上传备份。')
 }
 
 function configHint() {
@@ -69,9 +55,20 @@ function register() {
   if(add.status!==0){configHint();throw Error('注册失败，请检查 Codex 设置。')}
   console.log('已向当前用户的 Codex 注册 muse-video。请打开新对话。')
 }
-try {
-  if(![undefined,'--prepare-only'].includes(process.argv[2])) throw Error('用法 node setup.cjs [--prepare-only]')
-  prepare()
-  if(process.argv.includes('--prepare-only')) configHint()
-  else register()
-} catch(e){ console.error(e.message);process.exitCode=1 }
+function main(){
+  const mode=process.argv[2]
+  if(process.argv.length>3||![undefined,'--prepare-only','--host-only','--remove-host','--upgrade-v1'].includes(mode))throw Error('用法 node setup.cjs [--prepare-only | --host-only | --remove-host | --upgrade-v1]')
+  if(mode==='--remove-host')removeHost()
+  else {
+    if(mode==='--upgrade-v1')backupV1()
+    const conf=prepare()
+    if(mode!=='--prepare-only')registerHost(conf)
+    if(!mode||mode==='--upgrade-v1')register()
+    else if(mode==='--host-only')configHint()
+    else console.log('仅生成运行目录，尚未注册 Chrome 本机服务和 MCP。')
+  }
+}
+if(require.main===module){
+  try{main()}catch(e){console.error(e.message);process.exitCode=1}
+}
+module.exports={backupV1}

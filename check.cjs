@@ -23,17 +23,17 @@ async function invoke(name){
   return JSON.parse(r.content[0].text)
 }
 async function run(){
-  await request('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'muse-local-check',version:'1.0.0'}})
+  await request('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'muse-local-check',version:'2.0.0'}})
   send({method:'notifications/initialized'})
   const {tools}=await request('tools/list')
   if(!['muse_status','muse_check','muse_draft','muse_generate','muse_download'].every(n=>tools.some(t=>t.name===n)))throw Error('工具清单不完整。')
   console.log('1/3 本地 MCP 已启动，识别到五个工具。')
   const s=await invoke('muse_status')
-  if(!s.connected)throw Error('2/3 面板未连接。'+s.note)
+  if(!s.connected)throw Error('2/3 Chrome 后台未连接。'+s.note)
   const r=await invoke('muse_check')
   if(!r.roundTrip)throw Error('未收到面板回执。')
   console.log('2/3 扩展双向通信正常。')
-  if(r.state!=='ready')throw Error('3/3 会话状态为 '+r.state+'。请检查助手面板提示。')
+  if(r.state!=='ready')throw Error('3/3 会话状态为 '+r.state+'。请检查扩展提示。')
   console.log('3/3 输入框就绪。对话直发'+(r.direct?'已开启':'已关闭')+'。没有向 Muse 提交消息。')
 }
 run().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{clearTimeout(timer);child.stdin.end()})

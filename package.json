@@ -1,8 +1,15 @@
 {
   "name": "muse-video-mcp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Local Codex MCP server and Chrome extension for a user-selected Muse conversation",
-  "engines": {"node": ">=20"},
-  "scripts": {"test": "node --test", "start":"node server.cjs", "setup":"node setup.cjs"}
+  "description": "Local Muse video tools for Codex with a Chrome Native Messaging host",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.cjs",
+    "setup": "node setup.cjs",
+    "check": "node check.cjs"
+  }
 }

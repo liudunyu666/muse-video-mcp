@@ -3,36 +3,35 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Muse 视频助手 · MCP</title>
-  <link rel="stylesheet" href="panel.css">
-  <script defer src="muse.js"></script><script defer src="panel.js"></script>
+  <link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script>
 </head>
 <body>
 <main>
   <header><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="13" fill="#07584e"/><path fill="none" stroke="#b5f7dc" stroke-width="2.5" d="M10 13v16m23-16v16"/><path fill="white" d="M16 12l13 9-13 9z"/></svg>
-    <h1>Muse 视频助手</h1><small>本机 MCP</small></header>
+    <h1>Muse 视频助手</h1><small>本机 MCP · 2.0</small></header>
   <div id="banner" role="alert" hidden></div>
   <section>
-    <div class="row"><h2><i>1</i>绑定自己的 Muse 会话</h2><button id="visit">打开 Muse ↗</button></div>
-    <p>在同一个 Chrome 用户下登录 Muse，打开一个专用会话，复制地址栏里的链接。</p>
-    <div class="row"><input type="url" id="url" aria-label="会话链接" autocomplete="off" placeholder="https://muse.ai/thread/…"><button id="bind" class="accent">绑定会话</button></div>
-    <div class="status" id="state" role="status">尚未绑定</div>
+    <div class="row"><h2>连接自检</h2><button id="retry">重新检查</button></div>
+    <div id="checks"><div class="status" id="link" role="status">正在连接本机…</div><div class="status" id="state" role="status">正在识别会话…</div></div>
+    <p id="hint"></p>
     <hr>
-    <div class="row"><h2><i>2</i>连接 Codex</h2><button id="connect">选择 status.json</button></div>
-    <p>选择下面的单个文件，允许助手写入状态。只需授予这个文件的读写权限。</p>
-    <div class="row"><code id="file"></code><button id="copy" class="plain">复制路径</button></div>
-    <div class="status" id="sync" role="status">等待选择文件</div>
+    <div class="row"><h2>当前会话</h2><button id="visit">打开 Muse ↗</button></div>
+    <div class="row" id="selector" hidden><select id="threads" aria-label="选择会话"></select><button id="select">使用此会话</button></div>
+    <p id="target">登录后打开一个 Muse 会话，助手会自动识别。</p>
+  </section>
+  <section>
+    <div class="row"><h2>对话直发</h2><button role="switch" aria-label="对话直发" aria-checked="false" id="direct" disabled>开启直发</button></div>
+    <p>开启后，本机连接此 MCP 的客户端可直接提交新视频任务，可能消耗 Muse 额度。关闭面板后仍生效。切换会话时自动关闭。</p>
     <hr>
-    <div class="row"><h2><i>3</i>对话直发</h2><button role="switch" aria-label="对话直发" aria-checked="false" id="direct" disabled>已关闭</button></div>
-    <p>开启后，能调用这个 MCP 的本机客户端可直接向指定会话发送视频请求，可能消耗 Muse 额度。切换账号前请先断开。</p>
-    <div class="row"><label><input type="checkbox" id="downloads">允许保存本次任务的视频</label><label><input type="checkbox" id="auto" disabled>发现一个新视频时自动下载</label></div>
+    <div class="row"><label><input type="checkbox" id="downloads">允许下载视频</label><label><input type="checkbox" id="auto" disabled>检测到一个新视频时自动保存</label></div>
   </section>
   <section>
     <div class="row"><h2>最近任务</h2><button id="finish" hidden>结束跟踪</button></div>
-    <p id="progress" role="status">保持助手和 Muse 会话打开。在 Codex 里说「只检查 Muse 连接，不发送消息」。</p>
-    <div class="row"><button id="save" hidden>下载对应视频</button></div>
-    <details id="preview"><summary>提示词预览</summary><textarea readonly id="draft" rows="5" aria-label="提示词预览" placeholder="草稿只显示在这里，不会自动发送。"></textarea></details>
+    <p id="progress" role="status">等待来自 Codex 的任务。</p>
+    <button id="save" hidden>下载对应视频</button>
+    <details id="preview"><summary>提示词预览</summary><textarea readonly id="draft" rows="4" aria-label="提示词预览" placeholder="草稿仅在此处预览，不会提交给 Muse。"></textarea></details>
   </section>
-  <footer>独立开发的本地工具 · 不读取密码或 Cookie · 1.0.0</footer>
+  <footer>只需保留 Chrome 和选中的 Muse 标签页，助手面板可以关闭。</footer>
 </main>
 </body>
 </html>

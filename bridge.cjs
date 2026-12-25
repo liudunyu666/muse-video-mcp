@@ -6,9 +6,9 @@ const {randomUUID}=require('node:crypto')
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const uuid=x=>typeof x==='string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x)
 const jobStates=['idle','draft_ready','submitting','sent_click','uncertain','blocked','expired','video_ready','review','downloading','downloaded','download_failed','browser_requested']
-const states=['disconnected','unbound','closed','duplicate','loading','missing','multiple','dialog','occupied','ready','error']
+const states=['disconnected','unbound','choose','login','closed','duplicate','loading','missing','multiple','dialog','occupied','ready','error']
 const enumOr=(x,set,other)=>set.includes(x)?x:other
-const connectionHint='请打开 Muse 视频助手，选择自己的会话，连接本目录 runtime/status.json 并保持面板打开。'
+const connectionHint='请确认已运行安装程序、在 Chrome 加载 runtime/extension，并保持 Chrome 运行。'
 const notes={
   draft_ready:'草稿已到面板，尚未发送。',
   submitting:'正在提交，请勿重复发送。',
@@ -24,7 +24,7 @@ const notes={
   download_failed:'下载未完成，请用 Muse 自带的保存按钮。'
 }
 function createBridge(base=path.join(__dirname,'runtime'), waitMs=12500){
-  const file=name=>name==='status'?path.join(base,'status.json'):path.join(base,'extension',name+'.json')
+  const file=name=>name==='instance'?path.join(base,'extension','instance.json'):path.join(base,name+'.json')
   function read(name){
     const target=file(name)
     if(!fs.existsSync(target)) throw Error('找不到本机运行文件，请先运行 node setup.cjs。')
@@ -43,9 +43,10 @@ function createBridge(base=path.join(__dirname,'runtime'), waitMs=12500){
     const s=read('status')
     if(!uuid(s.installId)||s.installId!==read('instance').installId||s.version!==1) throw Error('连接文件来自不同安装，请重新配对。')
     const age=Date.now()-s.updatedAt
-    const connected=uuid(s.channel)&&Number.isSafeInteger(s.updatedAt)&&age>=-3000&&age<=90000&&s.state!=='disconnected'
+    const connected=uuid(s.channel)&&Number.isSafeInteger(s.updatedAt)&&age>=-3000&&age<=35000&&s.state!=='disconnected'
     const data={
       connected, state:connected?enumOr(s.state,states,'error'):'disconnected',
+      selfTest:connected&&s.selfTest===true,
       direct:connected&&s.direct===true, downloads:connected&&s.downloads===true,
       autoDownload:connected&&s.autoDownload===true,
       jobId:uuid(s.jobId)?s.jobId:null,
@@ -89,8 +90,8 @@ function createBridge(base=path.join(__dirname,'runtime'), waitMs=12500){
       const {channel}=live(), id=randomUUID()
       write('probe',{id,channel})
       const reply=await awaitReceipt(channel,'probe',id,signal)
-      if(!reply) throw Error('面板未及时响应。将助手切换到前台，检查是否选择了同一安装目录的状态文件。')
-      return {...reply,roundTrip:true,note:'面板通信正常。请按 state 判断输入框是否就绪。本次未向 Muse 发送消息。'}
+      if(!reply) throw Error('后台未及时响应。点开 Chrome 扩展检查本机服务是否连接。')
+      return {...reply,roundTrip:true,note:'后台通信正常。请按 state 判断输入框是否就绪。本次未向 Muse 发送消息。'}
     }
     const request=locked(()=>{
       const {data,channel,receipt}=live()

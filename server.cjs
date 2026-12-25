@@ -11,8 +11,8 @@ function tool(name,description,properties={},readOnly=false,external=false){
     annotations:{readOnlyHint:readOnly,openWorldHint:external,destructiveHint:false,idempotentHint:readOnly}}
 }
 const tools=[
-  tool('muse_status','读取本机面板最后同步的输入框、直发、下载和最近任务状态。失联时记录可能过期。',{},true),
-  tool('muse_check','检查与本机 Chrome 扩展的双向通信。只写本地检测编号，不点击发送，不生成视频。'),
+  tool('muse_status','读取本机扩展最后同步的输入框、直发、下载和最近任务状态。失联时记录可能过期。',{},true),
+  tool('muse_check','检查与本机 Chrome 扩展的双向通信。只检测本地连接，不点击发送，不生成视频。'),
   tool('muse_draft','将文字作为草稿送到本机面板预览，不发送给 Muse。适合用户只要提示词时。',{prompt}),
   tool('muse_generate','仅在用户明确要求用本人 Muse 账号生成视频时调用。向指定会话提交一次，可能消耗额度。先检查状态。没有回执或提交不明时禁止自动重复发送。点击发送不等于生成成功。',{prompt},false,true),
   tool('muse_download','用户要求保存视频时，下载当前任务对应的唯一新增视频到本人电脑。需要助手已允许下载且 jobState 为 video_ready。',{job_id:{type:'string',description:'muse_status 返回的完整 jobId'}},false,true)
